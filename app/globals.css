@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * PLUMB tokens.
+ *
+ * Pattern paper, drafting ink, tailor's chalk. Colours are raw HSL channels so
+ * Tailwind's `<alpha-value>` can apply opacity (e.g. `border-rule/60`).
+ *
+ * Contrast against the paper ground (#EDEEEC), computed from the WCAG 2.1
+ * relative-luminance formula:
+ *   ink    #151719   15.4:1  — headings and body, passes AAA
+ *   slate  #596169    5.4:1  — secondary text and annotations, passes AA
+ *   chalk  #2F708E    4.8:1  — measurement data and links, passes AA
+ *   thread #A24C34    5.0:1  — the "your size" / error marker, passes AA
+ *
+ * `thread` was originally 47% lightness, which measured 4.2:1 and therefore
+ * failed AA for normal text — it carries field errors and the "too small"
+ * verdict, so it had to clear the threshold as text rather than as a graphic.
+ * At 42% it clears it on both grounds (5.0:1 on paper, 5.4:1 on card).
+ *
+ * `rule` (#C9CDC8) is 1.4:1 and is therefore NEVER used for text — it is a
+ * hairline and grid colour only. Every interactive element that relies on
+ * chalk or thread also carries a non-colour cue (a label, an underline, or a
+ * caret) so colour is never the sole carrier of meaning.
+ */
+@layer base {
+  :root {
+    --paper: 100 6% 93%;
+    --card: 100 12% 97%;
+    --ink: 210 8% 9%;
+    --slate: 210 8% 38%;
+    --rule: 110 6% 80%;
+    --chalk: 199 50% 37%;
+    --thread: 13 51% 42%;
+
+    /* The drafting grid. 8mm at a nominal 1:1, matching the squared paper a
+     * pattern is drafted on. */
+    --grid: 2rem;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-body text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Every measurement on the site is tabular, so digits align down a column
+   * exactly as they do on a spec sheet. */
+  .tabular,
+  table.spec-table td,
+  table.spec-table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Chalk-blue focus ring, offset against the ground. Square, like everything
+   * else — a rounded focus ring on square controls looks borrowed. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-chalk ring-offset-2 ring-offset-paper;
+  }
+
+  ::selection {
+    @apply bg-chalk/20 text-ink;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Tracked caps — the house eyebrow, used for spec labels and section marks. */
+  .eyebrow {
+    @apply font-mono text-label uppercase text-slate;
+  }
+
+  /* Hairline rule. Never carries text. */
+  .rule-line {
+    @apply h-px w-full border-0 bg-rule;
+  }
+
+  .section {
+    @apply py-16 sm:py-20 lg:py-28;
+  }
+
+  /* Raised surface — a spec card lifted off the pattern paper. */
+  .panel {
+    @apply border border-rule bg-card;
+  }
+
+  /**
+   * The drafting grid. Used behind technical flats so a garment always appears
+   * on squared paper, the way it would be drafted. Two overlaid gradients draw
+   * the vertical and horizontal lines.
+   */
+  .draft-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--rule) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--rule) / 0.55) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+  }
+
+  /* A measurement callout: monospaced, chalk, with the tick marks a dimension
+   * line carries on a technical drawing. */
+  .dimension {
+    @apply font-mono text-spec tabular-nums text-chalk;
+  }
+}
+
+@layer utilities {
+  /* Vertical tracked caps for the spine label on the hero flat. */
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  /* Hides content visually but keeps it for screen readers, for the times the
+   * sr-only utility needs to be undone on focus. */
+  .not-sr-only-focus:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "plumb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PLUMB — one block, every body. A genderless clothing house that sizes by measurement.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "next": "15.5.22",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwind-merge": "2.6.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.6",
+    "autoprefixer": "10.4.20",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.22",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.19"
+  }
+}
